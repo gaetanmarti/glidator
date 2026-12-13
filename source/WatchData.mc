@@ -10,7 +10,7 @@ class WatchData
 	var vario = null;
 
 	// Rolling buffer of the last vario values (m/s), used for the trend sparkline
-	static const VARIO_HISTORY_SIZE = 30;
+	static const VARIO_HISTORY_SIZE = 60;
 	var varioHistory = [];
 
 	function startMeasure ()

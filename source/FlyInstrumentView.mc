@@ -37,6 +37,29 @@ class FlyInstrumentView extends WatchUi.View
 		display.start (dc, vario == null ? 0.0: vario);
        	
 	        var heading = data.getHeading ();
+	        
+			var altitude = data.getAltitude ();
+	        if (altitude == null)
+	        {
+	        	display.waitForAltitude (dc);
+	   			return;
+	        }
+	        var altText = Math.round(altitude).toNumber().toString();
+	        
+			var speed = data.getSpeed ();
+			var speedText = null;
+			if (speed != null)
+			{
+				speed *= 3.6; // !!!
+				speedText = speed.format("%.0f");
+			}
+			
+			var varioForLayout = vario == null ? 0.0: vario;
+			var varioText = varioForLayout < 0 ? varioForLayout.format("%.1f"): "+" + varioForLayout.format ("%.1f");
+			
+			// Compute the layout from the actual text dimensions
+			display.layout (dc, altText, varioText, speedText == null ? "0": speedText);
+			
 			if (heading != null)
 			{
 				display.heading (dc, heading);
@@ -49,19 +72,11 @@ class FlyInstrumentView extends WatchUi.View
 				display.varioTrend (dc, data.getVarioHistory());
 			} 
 
-			var altitude = data.getAltitude ();
-	        if (altitude == null)
-	        {
-	        	display.waitForAltitude (dc);
-	   			return;
-	        }
-	        display.altitude (dc, altitude == null ? null: Math.round(altitude).toNumber().toString(), record);
+	        display.altitude (dc, altText, record);
 			
-			var speed = data.getSpeed ();
-			if (speed != null)
+			if (speedText != null)
 			{
-				speed *= 3.6; // !!!
-				display.speed (dc, speed.format("%.0f"));
+				display.speed (dc, speedText);
 			}
 				
 		display.end (dc);
