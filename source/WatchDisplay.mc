@@ -6,7 +6,7 @@ class WatchDisplay
 {
 	// Layout constants (ratios of the screen height, so they scale with the device)
 	const TOP_MARGIN_RATIO  = 0.03;  // margin from the top/bottom of the screen
-	const GAP_RATIO         = 0.03;  // gap between two stacked widgets
+	const GAP_RATIO         = 0.02;  // gap between two stacked widgets
 	const COMPASS_RATIO     = 1.4;   // max compass diameter relative to the speed digits height
 	const DIGIT_RATIO       = 0.72;  // visible height of digits relative to the font height
 
