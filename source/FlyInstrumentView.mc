@@ -39,13 +39,14 @@ class FlyInstrumentView extends WatchUi.View
 	        var heading = data.getHeading ();
 			if (heading != null)
 			{
-				display.heading (dc, heading); 
+				display.heading (dc, heading);
 			}
 	        
 			// Note that vario should be displayed before altitude
 			if (vario != null)
 			{
-				display.vario (dc, vario); 
+				display.vario (dc, vario);
+				display.varioTrend (dc, data.getVarioHistory());
 			} 
 
 			var altitude = data.getAltitude ();

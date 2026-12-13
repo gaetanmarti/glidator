@@ -153,7 +153,7 @@ class WatchDisplay
    	{
    		var unit = " km/h";
    	
-        var yOffset = dc.getHeight() / 4;
+        var yOffset = dc.getHeight() * 0.30;
         var xOffset = dc.getWidth () / 2;
         
         var dimSpeed  = dc.getTextDimensions (speed, Graphics.FONT_NUMBER_MILD) as [ Lang.Number, Lang.Number ];
@@ -193,40 +193,24 @@ class WatchDisplay
    	}
    	
    	
-   	// https://www.w3schools.com/colors/colors_picker.asp
-   	const COLOR_LT_RED = 0xff8080; // 0xffb3b3;
-   	const COLOR_LT_GREEN = 0x33ff77; // 0xb3ffcc; // BUG in compiler when specifying HEX format without number!
    	
    	function vario (dc, vario)
    	{
    		var unit = " m/s";
    	
-        var yOffset = 3 * dc.getHeight() / 4;
+        var yOffset = dc.getHeight() * 0.70;
         var xOffset = dc.getWidth () / 2;
 
-		var color = Graphics.COLOR_TRANSPARENT;
-		
-		switch (varioColor)
-    	{
-	    	case VarioSink:     color = COLOR_LT_RED; break;
-	    	case VarioZeroing:  color = Graphics.COLOR_TRANSPARENT; break;
-	    	case VarioClimb:    color = COLOR_LT_GREEN; beep (dc, vario); break;
-    	}
+		if (varioColor == VarioClimb)
+		{
+			beep (dc, vario);
+		}
 
        	var text = vario < 0 ? vario.format("%.1f"): "+" + vario.format ("%.1f");
         
         var dimVario = dc.getTextDimensions (text, Graphics.FONT_NUMBER_MILD) as [ Lang.Number, Lang.Number ];
         var dimUnit  = dc.getTextDimensions (unit, Graphics.FONT_XTINY) as [ Lang.Number, Lang.Number ];
         
-		// Display the vario background color in the lower half of the screen
-        if (color != Graphics.COLOR_TRANSPARENT)
-        {	
-	        dc.setColor( color, Graphics.COLOR_TRANSPARENT );
-	        var y0 = yOffset - dimVario[1];
-	        dc.setClip(0, y0, dc.getWidth (), dc.getHeight());
-	        	dc.fillCircle(dc.getWidth () / 2, dc.getHeight() / 2, dc.getWidth () / 2 - borderSize);
-	        dc.clearClip();
-	    }
         
 		// Display the vario
        	xOffset -= (dimVario[0] + dimUnit[0]) / 2;
@@ -238,4 +222,71 @@ class WatchDisplay
         dc.setColor( Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT );
         dc.drawText (xOffset, yOffset, Graphics.FONT_XTINY, unit, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
    	}
+	
+	// Full-scale range of the vario gauge / trend (m/s)
+	const VARIO_FULL_SCALE = 5.0;
+	
+	// Small trend sparkline of the last vario values, below the vario text.
+	// A horizontal line marks 0 m/s; each segment is colored by the
+	// instantaneous vario value (red = sink, gray = neutral, green = climb).
+	function varioTrend (dc, history)
+	{
+		if (history == null || history.size() < 2)
+		{
+			return;
+		}
+		
+		var w = dc.getWidth ();
+		var h = dc.getHeight ();
+		
+		var boxLeft = w * 0.35;
+		var boxRight = w * 0.65;
+		var boxTop = h * 0.78;
+		var boxBottom = h * 0.90;
+		var boxMid = (boxTop + boxBottom) / 2;
+		var halfH = (boxBottom - boxTop) / 2;
+		
+		var n = history.size();
+		var stepX = (boxRight - boxLeft) / (WatchData.VARIO_HISTORY_SIZE - 1);
+		
+		// Box around the trend area
+		dc.setColor( Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT );
+		dc.setPenWidth(1);
+		dc.drawLine(boxLeft, boxTop, boxRight, boxTop);
+		dc.drawLine(boxRight, boxTop, boxRight, boxBottom);
+		dc.drawLine(boxRight, boxBottom, boxLeft, boxBottom);
+		dc.drawLine(boxLeft, boxBottom, boxLeft, boxTop);
+		
+		// Horizontal reference line at 0 m/s
+		dc.drawLine(boxLeft, boxMid, boxRight, boxMid);
+		
+		dc.setPenWidth(2);
+		
+		var prevX = null;
+		var prevY = null;
+		for (var i = 0; i < n; i++)
+		{
+			var v = history[i];
+			var clamped = v < -VARIO_FULL_SCALE ? -VARIO_FULL_SCALE : (v > VARIO_FULL_SCALE ? VARIO_FULL_SCALE : v);
+			var x = boxRight - (n - 1 - i) * stepX;
+			var y = boxMid - (clamped / VARIO_FULL_SCALE) * halfH;
+			if (prevX != null)
+			{
+				var color = Graphics.COLOR_LT_GRAY;
+				if (v <= sinkingThreshold)
+				{
+					color = Graphics.COLOR_RED;
+				}
+				else if (v >= climbingThreshold)
+				{
+					color = Graphics.COLOR_GREEN;
+				}
+				dc.setColor( color, Graphics.COLOR_TRANSPARENT );
+				dc.drawLine(prevX, prevY, x, y);
+			}
+			prevX = x;
+			prevY = y;
+		}
+		dc.setPenWidth(1);
+	}
 }

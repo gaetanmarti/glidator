@@ -9,6 +9,10 @@ class WatchData
 	var oldAlt = null;
 	var vario = null;
 
+	// Rolling buffer of the last vario values (m/s), used for the trend sparkline
+	static const VARIO_HISTORY_SIZE = 30;
+	var varioHistory = [];
+
 	function startMeasure ()
 	{
 		gpsData = null;
@@ -25,6 +29,11 @@ class WatchData
 			if (oldAlt != null)
 			{
 				vario = alt - oldAlt;
+				varioHistory.add(vario);
+				if (varioHistory.size() > VARIO_HISTORY_SIZE)
+				{
+					varioHistory = varioHistory.slice(1, null);
+				}
 			}
 			oldAlt = alt;
 		}
@@ -33,6 +42,11 @@ class WatchData
 	function getVario ()
     {
     	return vario;
+    }
+
+	function getVarioHistory ()
+    {
+    	return varioHistory;
     }
 
 	// Availability of data from the GPS
