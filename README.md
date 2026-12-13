@@ -5,7 +5,7 @@ This application provides basic and comprehensive flight instruments for gliders
 
 # Monkey C - installation
 
-1. Download and install the latest Garmin SDK (`https://developer.garmin.com/connect-iq/sdk/`). Current SDK version is `Connect IQ 7.2.1`.
+1. Download and install the latest Garmin SDK (`https://developer.garmin.com/connect-iq/sdk/`). Current SDK version is `Connect IQ 9.3.1`.
 2. Note that you need a Garmin developer Key that is used during the "Verify Installation" step. Ensure that you have selected the `.der` certificate file !
 
 # Code compilation

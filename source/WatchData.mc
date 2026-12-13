@@ -45,7 +45,7 @@ class WatchData
 		
 		// The elevation above mean sea level in meters (m).
 		// If no GPS is present, then no valid elevation will be returned.
-		if (info has :altitude)
+		if (info has :altitude && info.altitude != null)
         {
         	data ["altitude"] = info.altitude;
         }
@@ -54,14 +54,14 @@ class WatchData
         // the position is propagated (i.e. dead-reckoned) using the last known heading
         // and last known speed. After a short period of time, the position will cease
         // to be propagated to avoid excessive accumulation of position errors.
-        if (info has :position)
+        if (info has :position && info.position != null)
         {
         	data ["lat"]  = info.position.toDegrees()[0];
         	data ["long"] = info.position.toDegrees()[1];
         }
         
         // A value of 0 indicates an accuracy value is not available, while a value of 4 indicates a good GPS 
-        if (info has :accuracy)
+        if (info has :accuracy && info.accuracy != null)
         {
         	data ["accuracy"] = info.accuracy;
         }
@@ -74,14 +74,14 @@ class WatchData
         
         // Speed is in mps
         
-        if (info has :speed)
+        if (info has :speed && info.speed != null)
         {
         	data ["speed"] = info.speed;
         }
         
         // The true north referenced heading in radians.
         // This provides the direction of travel when moving. If supported by the device, it provides compass orientation when stopped.
-        if (info has :heading)
+        if (info has :heading && info.heading != null)
         {
         	data ["heading"] = info.heading;
         }
@@ -89,7 +89,7 @@ class WatchData
         // The GPS time stamp of the obtained Location fix.
         // Class: Toybox::Time::Moment
         // https://developer.garmin.com/connect-iq/api-docs/Toybox/Time/Moment.html
-        if (info has :when)
+        if (info has :when && info.when != null)
         {
         	data ["when"] = info.when;
         }
@@ -103,13 +103,13 @@ class WatchData
 		var data = {};
 		
 		// The current altitude in meters (m)
-		if (info has :altitude)
+		if (info has :altitude && info.altitude != null)
         {
         	data ["altitude"] = info.altitude;
         }
         
         // The current heart rate in beats per minute (bpm).
-		if (info has :currentHeartRate)
+		if (info has :currentHeartRate && info.currentHeartRate != null)
         {
         	data ["heartRate"] = info.currentHeartRate;
         }
@@ -128,19 +128,19 @@ class WatchData
 		// Elevation is derived from the most accurate source: 
 		// Barometer or GPS in order of descending accuracy.
 		// If no GPS is present, then barometer readings will be used.
-		if (info has :altitude)
+		if (info has :altitude && info.altitude != null)
         {
         	data ["altitude"] = info.altitude;
         }
         
        	// The heart rate in beats per minute (bpm).
-		if (info has :heartRate)
+		if (info has :heartRate && info.heartRate != null)
         {
         	data ["heartRate"] = info.heartRate;
         }
         
         // The speed in meters per second (m/s).
-        if (info has :speed)
+        if (info has :speed && info.speed != null)
         {
         	data ["speed"] = info.speed;
         }
